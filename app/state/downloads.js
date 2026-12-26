@@ -4,6 +4,9 @@ import { getGame } from './catalog.js';
 import { driveName, driveShortName } from './drive-names.js';
 import { createDownloadQueue } from './download-queue.js';
 import { createSourceResolver } from './download-sources.js';
+import { createCatalogRealDebridResolver } from './catalog-realdebrid.js';
+import { createCatalogTorboxResolver } from './catalog-torbox.js';
+import { services, setServices, torbox } from './download-services.js';
 import { createMockDownloadQueue } from './mock-download-queue.js';
 import { consoleRoots } from './roots.js';
 import { createShadowMountProbe } from './shadowmount.js';
@@ -25,7 +28,14 @@ import { Archives, BrowserCapture, DownloadFormats, Downloads, FileSystem, Http,
     notifications: Notifications,
     power: Power,
     linking: Linking,
-    sources: createSourceResolver({ http: Http }),
+    // A catalog link is offered to the saved debrid accounts first, Real-Debrid then TorBox, and
+    // falls back to the source's own resolution when neither is set up or either cannot take it.
+    sources: createCatalogRealDebridResolver({
+      http: Http,
+      getSettings: services,
+      saveSettings: setServices,
+      fallback: createCatalogTorboxResolver({ http: Http, getKey: torbox, fallback: createSourceResolver({ http: Http }) })
+    }),
     packages: Packages,
     // On the PS5 the console's Downloads take a package from the helper payload, which outlives the app.
     helper: Platform.OS === "ps5" && typeof Packages.startHelper === "function" ? createPkgHelper({ packages: Packages, http: Http, fs: FileSystem, dir: "/data/ps5-react/PPSA99059/queue", log: "/data/ps5-react/PPSA99059/pkg-helper.log" }) : null,
