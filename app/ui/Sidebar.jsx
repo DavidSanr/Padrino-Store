@@ -59,6 +59,8 @@ import { FocusScope, Text, View } from '@ps5-react/core';
         /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("catalog"), icon: "list", label: t2("nav.browse"), current: section === "catalog", onPress: () => nav.home("catalog:sort"), ...into, ...hover("catalog") }),
         /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("top"), icon: "star", label: t2("nav.top"), current: section === "top", onPress: on.top, ...into, ...hover("top") }),
         /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("homebrew"), icon: "cpu", label: t2("nav.homebrew"), current: section === "homebrew", onPress: on.homebrew, ...into }),
+        /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("torrents"), icon: "magnet", label: t2("nav.torrents"), current: section === "torrents", onPress: on.torrents, ...into }),
+        /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("roms"), icon: "chip", label: t2("nav.roms"), current: section === "roms", onPress: on.roms, ...into }),
         /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("favorites"), icon: "heart", label: t2("nav.favorites"), current: section === "favorites", onPress: on.favorites, ...into, ...hover("favorites"), children: favorites ? /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 19, fontWeight: 600, color: colors.accent }, children: String(favorites) }) : null }),
         /* @__PURE__ */ (0, jsx)(View, { style: { height: 1, width: 40, marginVertical: 8, backgroundColor: HAIRLINE } }),
         /* @__PURE__ */ (0, jsx)(NavItem, { focusKey: keyOf("downloads"), icon: "download", label: t2("downloads.title"), current: section === "downloads", onPress: on.downloads, ...into, children: BADGE }),

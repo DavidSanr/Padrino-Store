@@ -11,13 +11,15 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
     catalog: "nav:browse",
     top: "nav:top",
     homebrew: "nav:homebrew",
+    torrents: "nav:torrents",
+    roms: "nav:roms",
     favorites: "nav:favorites",
     downloads: "nav:downloads",
     files: "nav:files",
     compress: "nav:compress"
   };
   // L1/R1 stop on Browse too: the item only takes focus there, and ✕ opens its menu.
-  var TABS = ["search", "discover", "catalog", "top", "homebrew", "favorites", "downloads", "files", "compress"];
+  var TABS = ["search", "discover", "catalog", "top", "homebrew", "torrents", "roms", "favorites", "downloads", "files", "compress"];
   // The section a header item showed, with the filters and sort it set: it names the page while
   // they stay as they are, since the library opens on New releases for Discover and Browse too and
   // the sort alone can no longer tell them apart. A change made on the page itself falls back to
@@ -52,7 +54,7 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
     const nav = useNavActions();
     const { top } = useNavState();
     const show = useShowLibrary();
-    const underneath = top.name === "downloads" || top.name === "files" || top.name === "homebrew" || top.name === "compress" ? top.name : sectionOf(store, queryActive);
+    const underneath = top.name === "downloads" || top.name === "files" || top.name === "homebrew" || top.name === "compress" || top.name === "torrents" || top.name === "roms" ? top.name : sectionOf(store, queryActive);
     const section = top.name === "search" ? "search" : top.name === "game" ? null : underneath;
     const topName = (0, useRef)(top.name);
     topName.current = top.name;
@@ -65,6 +67,8 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
       discover: () => show(NO_FILTERS, "newest", "spotlight:cta", "discover"),
       top: () => show(NO_FILTERS, "rating", void 0, "top"),
       homebrew: () => topName.current !== "homebrew" && nav.push({ name: "homebrew" }, "nav:homebrew"),
+      torrents: () => topName.current !== "torrents" && nav.push({ name: "torrents" }, "nav:torrents"),
+      roms: () => topName.current !== "roms" && nav.push({ name: "roms" }, "nav:roms"),
       favorites: () => show({ ...NO_FILTERS, wishlist: true }, "newest", void 0, "favorites"),
       downloads: () => topName.current !== "downloads" && nav.push({ name: "downloads" }, "nav:downloads"),
       files: () => topName.current !== "files" && nav.push({ name: "files" }, "nav:files"),
@@ -77,7 +81,7 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
     const preview = (name) => {
       if (topName.current !== "browse") return;
       if (name === section) return;
-      if (name === "search" || name === "downloads" || name === "files" || name === "catalog" || name === "homebrew" || name === "compress") return;
+      if (name === "search" || name === "downloads" || name === "files" || name === "catalog" || name === "homebrew" || name === "compress" || name === "torrents" || name === "roms") return;
       // The preview names its section too, so sectionOf keeps the pill on the hovered item.
       if (name === "discover") {
         pinned = { section: "discover", filters: NO_FILTERS, sort: "newest" };
@@ -105,7 +109,7 @@ import { useQueryActive, useStoreActions, useStoreState } from '../state/store.j
         return;
       }
       setStopped(false);
-      if (next === "downloads" || next === "files" || next === "homebrew" || next === "compress") {
+      if (next === "downloads" || next === "files" || next === "homebrew" || next === "compress" || next === "torrents" || next === "roms") {
         store.setQuery("");
         nav.home();
       }
