@@ -17,6 +17,7 @@ import { LINK_PREFIX, captureAnchor, linkForLog, otherSourceLink, validateCaptur
 import { readJSON } from './read-json.js';
 import { releaseAwake, requestAwake } from './keep-awake.js';
 import { finishedHeaders, inspectHeaders, optionalHeaders } from './archive-headers.js';
+import { connectionsForJob, freshRangeBytes } from './download-connections.js';
 import { mountedImages, shadowRequest, within2 } from './shadowmount.js';
 import { MARGIN2, spaceShortfall, stillNeeded } from './space.js';
 import { deletesPackages } from './package-cleanup.js';
@@ -214,6 +215,23 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
         break;
       }
     }
+    // What a source resolver is told about the job: whether it is a catalog source a debrid service
+    // may convert (a pasted link or a captured final URL keeps its own route), and where to report
+    // the service's wait, which the row shows in place of the source's own message.
+    function sourceOptions(job2, signal) {
+      const previous = job2.message;
+      return {
+        signal,
+        directURL: job2.directURL,
+        catalog: job2.gameId !== "link" && !job2.release.link && !job2.capturedLink,
+        onProgress(report) {
+          const percent = report && Number.isFinite(report.progress) ? ` ${Math.round(Math.max(0, Math.min(1, report.progress)) * 100)}%` : "";
+          job2.message = report ? t("downloads.viaService", { service: report.service }) + percent : previous;
+          emit2();
+        }
+      };
+    }
+    const jobConnections = (options, viaTorbox) => connectionsForJob(options, viaTorbox);
     const snapshot = () => jobs.map((job2) => ({ ...job2 }));
     const emit2 = () => {
       const busy = captures.size > 0 || serving.size > 0 || jobs.some((job2) => BUSY.includes(job2.state));
@@ -899,7 +917,9 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
             if (!job2.release.url && !job2.release.browserUrl) throw new Error("This release has no download URL.");
             // A pasted link may come from a service of the user's own (a qBittorrent's WebUI), whose
             // file is behind its password: the release carries the headers for it (link-download.js).
-            const resolved = job2.directURL || sourceKind(job2.release) !== "direct" ? await sources.resolve(job2.release, { signal, directURL: job2.directURL }) : { url: webURL(job2.release.url).url, headers: job2.release.headers };
+            const { viaTorbox, viaRealDebrid, ...resolved } = job2.directURL || sourceKind(job2.release) !== "direct" ? await sources.resolve(job2.release, sourceOptions(job2, signal)) : { url: webURL(job2.release.url).url, headers: job2.release.headers };
+            job2.viaTorbox = viaTorbox === true;
+            job2.viaRealDebrid = viaRealDebrid === true;
             job2.options = {
               ...resolved,
               rejectHtml: true,
@@ -928,12 +948,12 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
         active2.transferring = true;
         const rangeBytes = fs.exists(job2.downloadDestination + ".part")
           ? job2.checkpointRangeBytes || job2.options.rangeBytes || 16 * 1024 * 1024
-          : 4 * 1024 * 1024;
+          : freshRangeBytes(job2.options, job2.viaTorbox);
         if (job2.options.rangeBytes !== rangeBytes || job2.checkpointRangeBytes !== rangeBytes) {
           job2.options.rangeBytes = job2.checkpointRangeBytes = rangeBytes;
           change();
         }
-        task = downloads.enqueue({ ...job2.options, rejectHtml: true, mirrors: void 0, connections: 64, adaptive: true, rangeBytes: job2.options.rangeBytes, destination: job2.downloadDestination, storageRoot: job2.root, recoverCompleted: true });
+        task = downloads.enqueue({ ...job2.options, rejectHtml: true, mirrors: void 0, connections: jobConnections(job2.options, job2.viaTorbox), adaptive: true, rangeBytes: job2.options.rangeBytes, destination: job2.downloadDestination, storageRoot: job2.root, recoverCompleted: true });
         active2.task = task;
         const stalled = stallWatch(job2, task);
         unsubscribe = task.subscribe((progress) => {
@@ -1482,7 +1502,9 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
           const source2 = job2.release.parts[index].sources[part.sourceIndex || 0];
           job2.currentSource = source2;
           if (!part.options) {
-            const resolved = await sources.resolve(source2, { signal, directURL: job2.directURL });
+            const { viaTorbox, viaRealDebrid, ...resolved } = await sources.resolve(source2, sourceOptions(job2, signal));
+            part.viaTorbox = viaTorbox === true;
+            part.viaRealDebrid = viaRealDebrid === true;
             part.options = { ...resolved, expectedBytes: resolved.expectedBytes || source2.sizeBytes || void 0, sha256: source2.sha256 || void 0 };
             delete job2.directURL;
             change();
@@ -1494,7 +1516,7 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
           active2.transferring = true;
           const rangeBytes = fs.exists(part.destination + ".part")
             ? part.checkpointRangeBytes || part.options.rangeBytes || 32 * 1024 * 1024
-            : 4 * 1024 * 1024;
+            : freshRangeBytes(part.options, part.viaTorbox);
           if (part.options.rangeBytes !== rangeBytes || part.checkpointRangeBytes !== rangeBytes) {
             part.options.rangeBytes = part.checkpointRangeBytes = rangeBytes;
             change();
@@ -1502,7 +1524,7 @@ import { VIKING_PAGE_PREFIX, describeVikingCapture, linkPageMetadata, requirePar
           const task = downloads.enqueue({
             ...part.options,
             rejectHtml: true,
-            connections: 64,
+            connections: jobConnections(part.options, part.viaTorbox),
             adaptive: true,
             destination: part.destination,
             storageRoot: job2.root,
