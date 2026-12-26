@@ -17,6 +17,7 @@ import { replaceRecent, useRecent } from '../state/recent.js';
 import { replaceSearches, useSearchHistory } from '../search/history.js';
 import { useStoreActions, useWishlist } from '../state/store.jsx';
 import { BackupList } from './BackupSheet.jsx';
+import { DebridSection } from './DebridSection.jsx';
 import { setBgm, useBgm } from './Bgm.jsx';
 import { FocusRing } from './FocusRing.jsx';
 import { Icon } from './Icon.jsx';
@@ -349,10 +350,10 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
     ] });
   }
 
-  function SettingsScreen({ onBack }) {
+  function SettingsScreen({ onBack, initialPage = "general" }) {
     const t2 = useT();
     const choice2 = languageChoice();
-    const [category, setCategory] = (0, useState)("general");
+    const [category, setCategory] = (0, useState)(initialPage);
     const [status, setStatus] = (0, useState)(null);
     const [view, setView] = (0, useState)("settings");
     const [armedReset, setArmedReset] = (0, useState)(false);
@@ -411,6 +412,7 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
     };
     const CATEGORIES = [
       { key: "general", icon: "download", label: t2("settings.downloads") },
+      { key: "debrid", icon: "key", label: t2("settings.debrid") },
       { key: "language", icon: "languages", label: t2("language.title") },
       { key: "data", icon: "hardDrive", label: t2("settings.data") }
     ];
@@ -508,7 +510,7 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(FlatRow, { focusKey: "settings:repair", onPress: runRepair, children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("settings.repair"), detail: t2("settings.repairDetail"), checked: false }) }) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(FlatRow, { focusKey: "settings:startover", armed: armedReset, onPress: startOver, onBlur: () => setArmedReset(false), children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("settings.reset"), detail: t2("settings.resetDetail"), checked: false }) }) })
     ] });
-    const detail2 = view === "backup" ? /* @__PURE__ */ (0, jsx)(BackupList, { onImport: applyImport, onBack: () => setView("settings") }) : category === "general" ? general : category === "language" ? language : data;
+    const detail2 = view === "backup" ? /* @__PURE__ */ (0, jsx)(BackupList, { onImport: applyImport, onBack: () => setView("settings") }) : category === "general" ? general : category === "debrid" ? /* @__PURE__ */ (0, jsx)(DebridSection, {}) : category === "language" ? language : data;
     return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction: () => true, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
       /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: GUTTER, paddingTop: 40, paddingBottom: 20 }, children: [
         /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
@@ -529,7 +531,7 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
               label: item.label,
               current: category === item.key && view === "settings",
               focusKey: `settings-cat:${item.key}`,
-              autoFocus: item.key === "general" && view === "settings",
+              autoFocus: item.key === category && view === "settings",
               onPress: () => {
                 setCategory(item.key);
                 setView("settings");

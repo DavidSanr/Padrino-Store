@@ -39,6 +39,12 @@ import { px } from './scale.js';
       "m18 9-6 6"
     ],
     space: ["M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1"],
+    // lucide "magnet", "key" and "smartphone" for the Torrents tab and the debrid settings.
+    magnet: ["M6 3v6a6 6 0 1 0 12 0V3", "M3 3h3v6H3V3Z", "M18 3h3v6h-3V3Z"],
+    // lucide "microchip", for the ROMs tab.
+    chip: ["M18 12h2", "M18 16h2", "M18 8h2", "M18 4h2", "M18 20h2", "M22 12v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2Z", "M6 12h2", "M6 16h2", "M6 8h2", "M6 4h2", "M2 12h2", "M2 16h2", "M2 8h2", "M2 4h2"],
+    key: ["M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z", "M16.5 7.5h.01"],
+    smartphone: ["M12 18h.01", "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"],
     globe: [ring(12, 12, 10), "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", "M2 12h20"],
     // lucide 0.462 "settings" and "languages", the set the rest of these come from.
     settings: [
