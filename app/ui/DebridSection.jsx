@@ -76,7 +76,16 @@ import { Http, ScrollView, Text, View } from '@ps5-react/core';
     const login = useRef(null);
 
     const check = async (service, key) => {
-      const account = await accountOf({ http: Http, service, key });
+      let account = null;
+      try {
+        account = await accountOf({ http: Http, service, key });
+      } catch (error) {
+        // Networking may still be coming up when the page mounts: the row says why instead of
+        // failing silently, and a later visit asks again.
+        console.log(`[debrid] ${service}: the account could not be read: ${error.message}`);
+        setAccounts((known) => ({ ...known, [service]: { ok: false, text: error.message } }));
+        return;
+      }
       let text;
       if (!account) text = t2("settings.debrid.unknown");
       else text = account.plan ? t2("settings.debrid.account", { name: account.name, plan: account.plan, until: account.until }) : t2("settings.debrid.accountNoPlan", { name: account.name });
